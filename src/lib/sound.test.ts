@@ -115,6 +115,31 @@ describe("sound", () => {
     expect(on.listeners.size).toBe(0);
   });
 
+  it("without userActivation, stays armed until a gesture actually starts the audio", async () => {
+    const { win, listeners, contexts } = fakeBrowser("on");
+    delete (win.navigator as { userActivation?: unknown }).userActivation;
+    let unlocks = false;
+    const Base = win.AudioContext;
+    win.AudioContext = class extends Base {
+      resume = vi.fn(async () => {
+        if (unlocks) this.state = "running";
+      });
+    };
+    const s = await fresh();
+    s.loadSoundPref();
+
+    listeners.get("touchstart")!(); // older Safari: this touch did not unlock audio
+    expect(contexts).toHaveLength(1);
+    expect(contexts[0].state).toBe("suspended");
+    expect(listeners.size).toBe(5);
+
+    unlocks = true;
+    listeners.get("touchend")!();
+    expect(contexts[0].state).toBe("running");
+    expect(contexts).toHaveLength(1);
+    expect(listeners.size).toBe(0);
+  });
+
   it("creates the context straight away when the toggle turns sound on", async () => {
     const { contexts } = fakeBrowser("off");
     const s = await fresh();

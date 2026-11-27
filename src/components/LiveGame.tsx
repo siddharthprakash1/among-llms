@@ -376,7 +376,7 @@ export default function LiveGame({ id }: { id: string }) {
               </div>
             )}
             <div className="h-[460px] lg:h-auto lg:flex-1 lg:min-h-0">
-              <EventFeed log={state.log} seats={state.seats} />
+              <EventFeed log={state.log} seats={state.seats} endClearance={0} />
             </div>
           </div>
         </div>

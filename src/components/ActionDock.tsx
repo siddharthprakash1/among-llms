@@ -495,32 +495,36 @@ function PromptForm({
       title = "You stand accused";
       body = (
         <>
-          {(prompt.against ?? []).length > 0 && (
-            <div className="space-y-1.5 max-h-28 overflow-y-auto scrollbar-thin pr-1">
-              {(prompt.against ?? []).map((a, i) => (
-                <div
-                  key={i}
-                  className="text-[13px] leading-snug border-l-2 border-[color-mix(in_srgb,var(--gold)_55%,transparent)] pl-3"
-                >
-                  <span className="text-[var(--gold)] font-semibold">⚖️ {nameOf(a.from)}</span>{" "}
-                  <span className="text-[var(--muted)]">“{a.text}”</span>
-                </div>
-              ))}
+          {/* Charges beside the answer on desktop: stacked, this prompt was the one too
+              tall to show at 1440x900 without pushing the table under the header. */}
+          <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+            {(prompt.against ?? []).length > 0 && (
+              <div className="space-y-1.5 max-h-28 overflow-y-auto scrollbar-thin pr-1">
+                {(prompt.against ?? []).map((a, i) => (
+                  <div
+                    key={i}
+                    className="text-[13px] leading-snug border-l-2 border-[color-mix(in_srgb,var(--gold)_55%,transparent)] pl-3"
+                  >
+                    <span className="text-[var(--gold)] font-semibold">⚖️ {nameOf(a.from)}</span>{" "}
+                    <span className="text-[var(--muted)]">“{a.text}”</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className={cn((prompt.against ?? []).length === 0 && "lg:col-span-2")}>
+              <textarea
+                className="field"
+                autoFocus
+                rows={2}
+                value={text}
+                maxLength={prompt.maxChars}
+                placeholder="Answer the charge…"
+                aria-label="Your defense"
+                onChange={(e) => onText(e.target.value)}
+                onKeyDown={(e) => onTextKey(e, sendText)}
+              />
+              <div className="flex justify-end">{counter}</div>
             </div>
-          )}
-          <div>
-            <textarea
-              className="field"
-              autoFocus
-              rows={2}
-              value={text}
-              maxLength={prompt.maxChars}
-              placeholder="Answer the charge…"
-              aria-label="Your defense"
-              onChange={(e) => onText(e.target.value)}
-              onKeyDown={(e) => onTextKey(e, sendText)}
-            />
-            <div className="flex justify-end">{counter}</div>
           </div>
           <div className="flex flex-wrap gap-2">
             <button className="btn btn-primary" disabled={busy || !text.trim()} onClick={sendText}>

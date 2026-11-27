@@ -320,7 +320,7 @@ export default function ReplayPlayer({ transcript }: { transcript: Transcript })
               </div>
             )}
             <div className="h-[460px] lg:h-auto lg:flex-1 lg:min-h-0">
-              <EventFeed log={state.log} seats={state.seats} />
+              <EventFeed log={state.log} seats={state.seats} endClearance={0} />
             </div>
           </div>
         </div>
@@ -332,13 +332,13 @@ export default function ReplayPlayer({ transcript }: { transcript: Transcript })
           <button className="btn btn-ghost px-3" onClick={restart} title="Restart">
             ⏮
           </button>
-          <button className="btn btn-ghost px-3" onClick={() => seek(step - 1)} title="Back">
+          <button className="btn btn-ghost px-3" onClick={() => seek(step - 1)} disabled={step <= 0} title="Back">
             ◀
           </button>
           <button className="btn btn-primary px-4 min-w-[52px]" onClick={togglePlay}>
             {step >= total ? "↻" : playing ? "⏸" : "▶"}
           </button>
-          <button className="btn btn-ghost px-3" onClick={() => seek(step + 1)} title="Forward">
+          <button className="btn btn-ghost px-3" onClick={() => seek(step + 1)} disabled={step >= total} title="Forward">
             ▶
           </button>
         </div>

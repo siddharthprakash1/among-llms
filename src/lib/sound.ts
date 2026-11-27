@@ -58,9 +58,12 @@ function armUnlock(): void {
     // Not a gesture yet (a finger going down, Escape): a context made now would
     // still start suspended, so wait for one that counts.
     if (window.navigator.userActivation?.hasBeenActive === false) return;
+    const c = enabled ? ensureContext() : null;
+    // Browsers without userActivation (older iOS Safari) can deliver a touch before it
+    // counts as a gesture, leaving the context suspended: stay armed until it runs.
+    if (c && c.state === "suspended") return;
     for (const type of GESTURES) window.removeEventListener(type, unlock, true);
     unlockArmed = false;
-    if (enabled) ensureContext();
   };
   for (const type of GESTURES) window.addEventListener(type, unlock, { capture: true, passive: true });
 }

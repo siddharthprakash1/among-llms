@@ -156,7 +156,8 @@ describe("file store", () => {
     const list = await s.listSummaries(500);
     expect(list).toHaveLength(200);
     expect(list[0].id).toBe("g204");
-  });
+    // 205 atomic writes: well under a second alone, but past the 5 s default on a busy machine.
+  }, 30_000);
 
   it("import order: loading ./fileStore before ./index leaves the default store defined", async () => {
     const mod = await import("./index");

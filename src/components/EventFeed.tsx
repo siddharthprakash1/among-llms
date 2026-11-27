@@ -8,11 +8,11 @@ interface Props {
   log: LogEntry[];
   seats: ReplaySeat[];
   youId?: number;
-  /** Omitted (replay, live): the newest line is brought into view with scrollIntoView,
-   *  which may also scroll the page. Given, the caller owns the page layout. 0: nothing
-   *  is pinned over the page, so only the list scrolls and a new line never moves the
-   *  page. Above 0: the height in px of a dock pinned over the bottom of the viewport;
-   *  the newest line is scrolled, page included, to rest above it. */
+  /** 0 (replay, live, the play screen on desktop): only the list scrolls, so a new line
+   *  never moves the page. Above 0 (the play screen on phones): the height in px of a
+   *  dock pinned over the bottom of the viewport; the newest line is scrolled, page
+   *  included, to rest above it. Omitted: the newest line is brought into view with
+   *  scrollIntoView, which may also scroll the page. */
   endClearance?: number;
 }
 
