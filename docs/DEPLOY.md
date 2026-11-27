@@ -134,7 +134,13 @@ No cloud account and no card: the arena runs on your own machine, and Tailscale 
    npm run host
    ```
 
-   `npm run host` listens on `127.0.0.1:3000` only, so the arena is not exposed on your local network; Tailscale reaches it from the same machine. After a reboot, run `npm run host` again.
+   `npm run host` listens on `127.0.0.1:3000` only, so the arena is not exposed on your local network; Tailscale reaches it from the same machine. After a reboot, run `npm run host` again, or on Windows make it start by itself 30 seconds after you log in (no admin rights needed; output goes to `logs/`):
+
+   ```bash
+   powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
+   ```
+
+   The task runs `scripts/host.ps1`, has no time limit and restarts the server up to three times if it crashes. Rebuild (`npm run build`) after pulling new code, then restart the task (`Stop-ScheduledTask` and `Start-ScheduledTask -TaskName "Among LLMs arena"`).
 
 3. **Public address.** Install Tailscale (on Windows: `winget install Tailscale.Tailscale`), then sign in and publish the arena:
 
