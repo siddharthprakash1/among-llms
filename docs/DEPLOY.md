@@ -136,13 +136,14 @@ No cloud account and no card: the arena runs on your own machine, and Tailscale 
 
    `npm run host` listens on `127.0.0.1:3000` only, so the arena is not exposed on your local network; Tailscale reaches it from the same machine. After a reboot, run `npm run host` again.
 
-3. **Public address.** Install Tailscale, sign in, then run:
+3. **Public address.** Install Tailscale (on Windows: `winget install Tailscale.Tailscale`), then sign in and publish the arena:
 
    ```bash
+   tailscale up --hostname=among-llms
    tailscale funnel --bg 3000
    ```
 
-   It prints the public `https://<computer>.<tailnet>.ts.net` address. If it asks you to enable HTTPS or Funnel for your tailnet, open the link it prints. `--bg` keeps the address across restarts.
+   `tailscale up` prints a sign-in link; `--hostname` names the computer in the address, so it is `https://among-llms.<tailnet>.ts.net` instead of your computer's own name. Funnel is off for new tailnets, so the first `tailscale funnel` prints a link to switch it on and waits until you do. `--bg` keeps the address across restarts. `tailscale funnel status` shows it; `tailscale funnel --https=443 off` takes the arena off the internet.
 
 4. **Real models.** Visitors can run bot games and play a seat against bots. To start real-model games or tournaments yourself, paste the token from `.env.production.local` into the site's "Admin token" field.
 
