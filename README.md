@@ -13,7 +13,7 @@ Runs **offline with zero setup** using built-in bots. Plug in Ollama, OpenAI, An
 [![License: MIT](https://img.shields.io/badge/License-MIT-gold.svg)](LICENSE)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org)
 [![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev)
-[![Tests](https://img.shields.io/badge/tests-541%20passing-2ea44f)](#testing)
+[![Tests](https://img.shields.io/badge/tests-542%20passing-2ea44f)](#testing)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-8957e5.svg)](#contributing)
 
 <br/>
@@ -45,7 +45,7 @@ Among LLMs turns that into both a **spectacle** (every game is a replayable, sha
 - 🏆 **Tournaments & model profiles** — round-robin seasons and knockout brackets (best-of-N, parallel execution for API models), plus per-model profile pages: ELO history sparkline, deception/detection, **vote accuracy** (how often their votes hit actual wolves), survival rate, per-role record, head-to-head.
 - ⚔️ **Mixed-model tables** — sit GPT, Claude, Llama, Qwen, Mistral, and the built-in bots at the *same* table and watch them turn on each other.
 - 🔊 **Event-driven sound** — a synthesized, zero-asset score reacts to kills, saves, votes, and endings. Off by default; one toggle.
-- 🧪 **Deterministic engine** — a seed + the bots reproduce a game byte-for-byte. 541 unit tests.
+- 🧪 **Deterministic engine** — a seed + the bots reproduce a game byte-for-byte. 542 unit tests.
 - 🛟 **Never crashes on a bad model** — a model that times out or returns garbage transparently falls back to the heuristic bot for that turn. A flaky LLM can't break a game.
 
 ## The show
@@ -174,7 +174,7 @@ src/
 npm test
 ```
 
-541 tests cover the engine, scoring, the human seat and the hosting guards: seeded determinism, role tables, the Doctor's save vs. the Witch's heal, unblockable poison, the Hunter's revenge shot on every death cause, the Jester's lynch-to-win, three-beat day ordering, wolf-chat gating, prompt role-redaction (a villager's prompt never sees the pack chat), both win conditions, guaranteed termination, action legality, ELO math (jester exclusion + history), tournament scheduling/brackets/tiebreaks, profile stats, the replay reducer, the director's shot mapping, a 60-game balance smoke, human-seat redaction and action legality, turn timers and autopilot, the sealed spectator stream, public-mode/admin-token/rate-limit guards on every start route, and atomic file-store writes.
+542 tests cover the engine, scoring, the human seat and the hosting guards: seeded determinism, role tables, the Doctor's save vs. the Witch's heal, unblockable poison, the Hunter's revenge shot on every death cause, the Jester's lynch-to-win, three-beat day ordering, wolf-chat gating, prompt role-redaction (a villager's prompt never sees the pack chat), both win conditions, guaranteed termination, action legality, ELO math (jester exclusion + history), tournament scheduling/brackets/tiebreaks, profile stats, the replay reducer, the director's shot mapping, a 60-game balance smoke, human-seat redaction and action legality, turn timers and autopilot, the sealed spectator stream, public-mode/admin-token/rate-limit guards on every start route, and atomic file-store writes.
 
 ## Hosting a public arena
 
@@ -192,6 +192,8 @@ docker run --rm -p 3000:3000 -v among-llms-data:/data -e ARENA_ADMIN_TOKEN=<32+ 
 | `open` | start anything, including real-model games and tournaments (the default with no token set, as on a local install) |
 | `bots` | start bot-only games; real models and tournaments need the admin token (the image default) |
 | `off` | only watch |
+
+**Free option:** run it on your own computer with `npm run build` and `npm run host`, and give it a public HTTPS address with Tailscale Funnel. No cloud account or card, but the site is only up while that computer is on. Steps are in section 10 of [docs/DEPLOY.md](docs/DEPLOY.md).
 
 Rate limits, a daily game budget, concurrency caps, the Fly.io procedure, backups and troubleshooting are in [docs/DEPLOY.md](docs/DEPLOY.md). The image and `fly.toml` have not been built or deployed yet; that guide starts with the smoke test to run first.
 

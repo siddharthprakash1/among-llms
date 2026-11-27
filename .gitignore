@@ -10,7 +10,8 @@ next-env.d.ts
 /data/leaderboard.json
 
 .env
-.env.local
+# covers .env.local and .env.production.local (hosting settings and the admin token)
+.env*.local
 .DS_Store
 npm-debug.log*
 

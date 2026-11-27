@@ -21,6 +21,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "host": "next start -H 127.0.0.1 -p 3000",
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest"

@@ -10,7 +10,7 @@ The file store, the live-game registry and the tournament runner all live inside
 
 ## 2. Before you start
 
-- Fly.io is a paid host and needs a billing account. Nothing in this repo creates an account or deploys for you.
+- Fly.io is a paid host and needs a billing account. Nothing in this repo creates an account or deploys for you. For a free option with no cloud account or card, see section 10.
 - Set a hard spend limit on every provider API key you give the arena. The guard below is the first line of defence; the provider's spend limit is the last.
 
 ## 3. Local smoke test (needs Docker)
@@ -108,3 +108,42 @@ Use the same image. Mount a volume at `/data`, set `ARENA_IP_HEADER` to that pro
 - **`Cannot find module …linux-x64-gnu` during the image build.** Regenerate `package-lock.json` with `npm install` on any machine and rebuild.
 - **Container exits with `Cannot find module '../../lib/metadata/metadata-constants'`.** Someone added `outputFileTracingExcludes` with a `data/**` pattern to `next.config.mjs`. Next matches those globs as substrings, so it also strips `next/dist/lib/metadata` from the standalone output. Remove the key; `.dockerignore` already keeps `data/` out of the image.
 - **A viewer sits on "Connecting" forever.** The proxy is buffering the event stream; check that responses with `content-type: text/event-stream` are passed through unbuffered.
+
+## 10. Free: host from your own computer
+
+No cloud account and no card: the arena runs on your own machine, and Tailscale Funnel gives it a public HTTPS address. The trade-offs: the site is only up while that computer is on and awake, and visitors' games run on its CPU and GPU. A local Ollama model plays for free.
+
+1. **Settings.** Create `.env.production.local` in the repo root (git ignores it). Only the production server reads it; `npm run dev` does not.
+
+   ```env
+   ARENA_PUBLIC_MODE=bots
+   ARENA_ADMIN_TOKEN=<32+ random characters>
+   ARENA_DATA_DIR=./data
+   ARENA_RATE_LIMIT=10
+   ARENA_DAILY_GAMES=300
+   ARENA_MAX_GAMES=4
+   ARENA_MAX_TOURNAMENTS=1
+   ```
+
+   Model settings (`OLLAMA_*`, API keys) stay in `.env.local`, which the production server also reads. Without `ARENA_IP_HEADER`, all visitors share one rate-limit bucket, which is fine for a small arena.
+
+2. **Build and start.**
+
+   ```bash
+   npm run build
+   npm run host
+   ```
+
+   `npm run host` listens on `127.0.0.1:3000` only, so the arena is not exposed on your local network; Tailscale reaches it from the same machine. After a reboot, run `npm run host` again.
+
+3. **Public address.** Install Tailscale, sign in, then run:
+
+   ```bash
+   tailscale funnel --bg 3000
+   ```
+
+   It prints the public `https://<computer>.<tailnet>.ts.net` address. If it asks you to enable HTTPS or Funnel for your tailnet, open the link it prints. `--bg` keeps the address across restarts.
+
+4. **Real models.** Visitors can run bot games and play a seat against bots. To start real-model games or tournaments yourself, paste the token from `.env.production.local` into the site's "Admin token" field.
+
+5. **Stay awake.** Set the computer never to sleep while plugged in; a sleeping computer takes the site offline.
