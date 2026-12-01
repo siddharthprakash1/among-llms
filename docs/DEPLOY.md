@@ -140,7 +140,7 @@ No cloud account and no card: the arena runs on your own machine, and Tailscale 
    powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
    ```
 
-   The task runs `scripts/host.ps1`, has no time limit and restarts the server up to three times if it crashes. Rebuild (`npm run build`) after pulling new code, then restart the task (`Stop-ScheduledTask` and `Start-ScheduledTask -TaskName "Among LLMs arena"`).
+   The task runs `scripts/host.ps1`, has no time limit and restarts the server up to three times if it crashes. If `node_modules` or the build is missing (for example after a disk cleanup), the script runs `npm ci` and `npm run build` first, and notes what it did in `logs/setup.log`; without `node_modules`, `npm run host` would fall back to any globally installed Next.js, which starts but serves only error pages. Rebuild (`npm run build`) after pulling new code, then restart the task (`Stop-ScheduledTask` and `Start-ScheduledTask -TaskName "Among LLMs arena"`).
 
 3. **Public address.** Install Tailscale (on Windows: `winget install Tailscale.Tailscale`), then sign in and publish the arena:
 
