@@ -140,7 +140,17 @@ No cloud account and no card: the arena runs on your own machine, and Tailscale 
    powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
    ```
 
-   The task runs `scripts/host.ps1`, has no time limit and restarts the server up to three times if it crashes. If `node_modules` or the build is missing (for example after a disk cleanup), the script runs `npm ci` and `npm run build` first, and notes what it did in `logs/setup.log`; without `node_modules`, `npm run host` would fall back to any globally installed Next.js, which starts but serves only error pages. Rebuild (`npm run build`) after pulling new code, then restart the task (`Stop-ScheduledTask` and `Start-ScheduledTask -TaskName "Among LLMs arena"`).
+   The task runs `scripts/host.ps1` without a window and with no time limit, and every 5 minutes it starts the arena again if it is not running (after a crash, or a start at login that failed). If `node_modules` or the build is missing (for example after a disk cleanup), the script runs `npm ci` and `npm run build` first, and notes what it did in `logs/setup.log`; without `node_modules`, `npm run host` would fall back to any globally installed Next.js, which starts but serves only error pages. Each start writes its own `logs/host-<date>-<time>.out.log` and `.err.log`, and the newest 20 starts are kept.
+
+   Stopping the task stops the arena, but the 5-minute check starts it again, so disable the task first when it must stay down, for example to rebuild after pulling new code:
+
+   ```powershell
+   Disable-ScheduledTask -TaskName "Among LLMs arena"
+   Stop-ScheduledTask -TaskName "Among LLMs arena"
+   npm run build
+   Enable-ScheduledTask -TaskName "Among LLMs arena"
+   Start-ScheduledTask -TaskName "Among LLMs arena"
+   ```
 
 3. **Public address.** Install Tailscale (on Windows: `winget install Tailscale.Tailscale`), then sign in and publish the arena:
 
@@ -154,3 +164,5 @@ No cloud account and no card: the arena runs on your own machine, and Tailscale 
 4. **Real models.** Visitors can run bot games and play a seat against bots. To start real-model games or tournaments yourself, paste the token from `.env.production.local` into the site's "Admin token" field.
 
 5. **Stay awake.** Set the computer never to sleep while plugged in; a sleeping computer takes the site offline.
+
+6. **Keep Next.js patched.** The arena runs as your Windows user, so a security hole in Next.js is a hole in your computer, and automated attacks find a new public server within days. Before you publish, and after every pull, run `npm audit --omit=dev`. If it lists a critical advisory for `next`, take the arena off the internet (`tailscale funnel --https=443 off`), install the fixed version (`npm install next@<version> --save-exact`), rebuild as in step 2, and publish again. The `logs/host-*.err.log` files are where failed attacks show up, as errors from requests that tried to run commands on the server.
